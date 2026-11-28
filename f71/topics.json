@@ -46,7 +46,7 @@
    "id": "great-train-robbery",
    "playlist": 2,
    "title": "سطو قطار البريد الكبير في بريطانيا عام 1963 والقبض على أفراد العصابة والأحكام الصادرة عليهم",
-   "status": "pending",
+   "status": "parked",
    "sources": []
   },
   {
@@ -60,14 +60,14 @@
    "id": "hatton-garden",
    "playlist": 1,
    "title": "سرقة هاتون غاردن في لندن عام 2015: القبض على العصابة والأحكام الصادرة عليهم",
-   "status": "pending",
+   "status": "parked",
    "sources": []
   },
   {
    "id": "antwerp-diamond-heist",
    "playlist": 1,
    "title": "سرقة مركز أنتويرب للماس في بلجيكا عام 2003: القبض على العصابة وإدانة زعيمها ليوناردو نوتاربارتولو عام 2005",
-   "status": "pending",
+   "status": "parked",
    "sources": []
   },
   {
