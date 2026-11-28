@@ -104,8 +104,17 @@ def main():
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/case.mp4", "-vf", "fps=1/8,scale=320:-1,tile=4x3", "-frames:v", "1", "preview/contact.jpg"], check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/case.mp4", "-vf", "scale=640:-2", "-c:v", "libx264", "-crf", "30", "-c:a", "aac", "-b:a", "64k", "preview/case_small.mp4"], check=True)
     json.dump({k: d[k] for k in ("title", "description", "tags", "sources", "scenes", "fact_check")}, open("preview/script.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    pl_id, pl_name = None, None
+    try:
+        pls = d.get("_playlists") or []
+        idx = (d.get("_topic") or {}).get("playlist")
+        if isinstance(idx, int) and 0 <= idx < len(pls) and isinstance(pls[idx], dict):
+            pl_id, pl_name = pls[idx].get("id"), pls[idx].get("name")
+        print("Playlist target:", pl_name or "none")
+    except Exception as e:
+        print("Playlist resolve failed (non-fatal):", e)
     if DRY_RUN:
-        print("DRY_RUN: skipping upload; topic not used up"); return
+        print("DRY_RUN: skipping upload; topic not used up; would add to playlist:", pl_name or pl_id or "none"); return
     yt = youtube()
     src = "\n".join(f"- {s}" for s in d.get("sources", []))
     desc = d["description"] + "\n\nالمصادر العامة:\n" + src + "\n\nاشترك لقضايا جديدة. #الملف_71"
@@ -117,6 +126,12 @@ def main():
         yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(thumb, mimetype="image/jpeg")).execute(); print("Thumbnail set")
     except Exception as e:
         print("Thumbnail failed:", e)
+    if pl_id:
+        try:
+            yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pl_id, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute()
+            print("Added to playlist:", pl_name or pl_id)
+        except Exception as e:
+            print("Playlist add failed (non-fatal):", e)
 
 
 if __name__ == "__main__":
