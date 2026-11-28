@@ -21,7 +21,7 @@ def next_topic(skip=()):
     if os.getenv("TOPIC_INDEX"):
         return t["queue"][int(os.getenv("TOPIC_INDEX"))], t.get("playlists", [])
     for q in t["queue"]:
-        if q["id"] not in done and q.get("status") != "needs-topic":
+        if q["id"] not in done and q.get("status") == "pending":
             return q, t.get("playlists", [])
     raise RuntimeError("topic queue is empty: add topics to topics.json")
 
