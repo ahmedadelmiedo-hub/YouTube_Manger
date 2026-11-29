@@ -18,6 +18,10 @@ on:
         description: "Upload the QA-approved artifact saved by the latest build run (no regeneration)"
         type: boolean
         default: false
+      cut_scene9:
+        description: "Re-package the latest build artifact: cut the audience-question scene and fix the description line. Uploads nothing to YouTube."
+        type: boolean
+        default: false
       privacy:
         description: "unlisted / private / public"
         default: "unlisted"
@@ -58,7 +62,7 @@ jobs:
       - name: Install python deps
         run: pip install -r requirements.txt
       - name: Find latest build run with a QA package
-        if: ${{ github.event.inputs.publish == 'true' }}
+        if: ${{ github.event.inputs.publish == 'true' || github.event.inputs.cut_scene9 == 'true' }}
         id: findrun
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -71,7 +75,7 @@ jobs:
           echo "run_id=$RID" >> "$GITHUB_OUTPUT"
           echo "Using QA package from run $RID"
       - name: Download the QA-approved package
-        if: ${{ github.event.inputs.publish == 'true' }}
+        if: ${{ github.event.inputs.publish == 'true' || github.event.inputs.cut_scene9 == 'true' }}
         uses: actions/download-artifact@v4
         with:
           name: file71-preview-run
@@ -79,7 +83,22 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ steps.findrun.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Cut scene 9 and fix description line (re-package only, no upload)
+        if: ${{ github.event.inputs.cut_scene9 == 'true' }}
+        run: |
+          ffmpeg -y -loglevel error -i preview/case_full.mp4 -t 87.45 -af "afade=t=out:st=87.25:d=0.2" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart preview/case_cut.mp4
+          mv preview/case_cut.mp4 preview/case_full.mp4
+          python - <<'PY'
+          import json
+          p = json.load(open("preview/package.json", encoding="utf-8"))
+          old = "كشف عنها في عام 1994."
+          assert old in p["description"]
+          p["description"] = p["description"].replace(old, "بدأ التحقيق معه في مايو 1993 وانتهى بالقبض عليه في 1994.")
+          json.dump(p, open("preview/package.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          PY
+          ffprobe -v error -show_entries format=duration -of csv=p=0 preview/case_full.mp4
       - name: Build and publish one video
+        if: ${{ github.event.inputs.cut_scene9 != 'true' }}
         env:
           TOPIC_INDEX: ${{ matrix.idx }}
           DRY_RUN: ${{ github.event_name != 'workflow_dispatch' && 'true' || github.event.inputs.dry_run || 'false' }}
