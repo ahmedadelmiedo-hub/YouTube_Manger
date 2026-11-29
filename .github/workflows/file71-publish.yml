@@ -86,7 +86,7 @@ jobs:
       - name: Cut scene 9 and fix description line (re-package only, no upload)
         if: ${{ github.event.inputs.cut_scene9 == 'true' }}
         run: |
-          ffmpeg -y -loglevel error -i preview/case_full.mp4 -t 87.45 -af "afade=t=out:st=87.25:d=0.2" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart preview/case_cut.mp4
+          ffmpeg -y -loglevel error -i preview/case_full.mp4 -t 86.9 -af "afade=t=out:st=86.7:d=0.2" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart preview/case_cut.mp4
           mv preview/case_cut.mp4 preview/case_full.mp4
           python - <<'PY'
           import json
