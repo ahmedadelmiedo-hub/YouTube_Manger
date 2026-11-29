@@ -22,6 +22,10 @@ on:
         description: "Re-package the latest build artifact: cut the audience-question scene and fix the description line. Uploads nothing to YouTube."
         type: boolean
         default: false
+      update_descs:
+        description: "Apply f71/desc_updates.json to already published videos (description and optional title only). No upload, no delete."
+        type: boolean
+        default: false
       privacy:
         description: "unlisted / private / public"
         default: "unlisted"
@@ -97,8 +101,38 @@ jobs:
           json.dump(p, open("preview/package.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
           PY
           ffprobe -v error -show_entries format=duration -of csv=p=0 preview/case_full.mp4
+      - name: Update published video descriptions (QA-approved, no upload or delete)
+        if: ${{ github.event.inputs.update_descs == 'true' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          mkdir -p preview
+          python - <<'PY'
+          import json, sys
+          sys.path.insert(0, "scripts")
+          import video_publish as vp
+          yt = vp.youtube()
+          upd = json.load(open("desc_updates.json", encoding="utf-8"))
+          ids = list(upd)
+          before = yt.videos().list(part="snippet", id=",".join(ids)).execute()["items"]
+          assert len(before) == len(ids), "video not found"
+          json.dump(before, open("preview/before.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          for it in before:
+              sn = it["snippet"]
+              body = {"id": it["id"], "snippet": {"title": upd[it["id"]].get("title", sn["title"]), "description": upd[it["id"]]["description"], "categoryId": sn["categoryId"], "tags": sn.get("tags", [])}}
+              if sn.get("defaultLanguage"): body["snippet"]["defaultLanguage"] = sn["defaultLanguage"]
+              yt.videos().update(part="snippet", body=body).execute()
+              print("updated", it["id"])
+          after = yt.videos().list(part="snippet,status", id=",".join(ids)).execute()["items"]
+          json.dump(after, open("preview/after.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          for it in after:
+              assert it["snippet"]["description"].strip() == upd[it["id"]]["description"].strip(), it["id"]
+          print("verified", len(after))
+          PY
       - name: Build and publish one video
-        if: ${{ github.event.inputs.cut_scene9 != 'true' }}
+        if: ${{ github.event.inputs.cut_scene9 != 'true' && github.event.inputs.update_descs != 'true' }}
         env:
           TOPIC_INDEX: ${{ matrix.idx }}
           DRY_RUN: ${{ github.event_name != 'workflow_dispatch' && 'true' || github.event.inputs.dry_run || 'false' }}
