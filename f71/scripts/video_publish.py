@@ -96,6 +96,7 @@ def main():
     _t = d.get("_topic") or {}
     if _t.get("hook_override"): d["hook_title"] = _t["hook_override"]
     if _t.get("thumb_override"): d["thumbnail_text"] = _t["thumb_override"]
+    if _t.get("title_override"): d["title"] = title = _t["title_override"]
     print("Case:", title, "| scenes:", len(scenes))
     audios = asyncio.run(tts_all(scenes))
     imgs = [cv.case_scene(i, s.get("on_screen"), s.get("kind"), s.get("date_label"), f"{OUT}/scene_{i:02d}.jpg") for i, s in enumerate(scenes)]
