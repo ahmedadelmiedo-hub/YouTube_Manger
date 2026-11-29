@@ -205,7 +205,7 @@ def _title_overlay(title, size):
             break
         fs -= 4
     lh = int(fs * 1.4)
-    bh = lh * len(lines) + int(fs * 0.5)
+    bh = lh * len(lines) + int(fs * 0.95)
     ov = Image.new("RGBA", (w, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     d.rounded_rectangle((int(w * 0.04), 0, int(w * 0.96), bh - 1), radius=int(fs * 0.5), fill=(120, 24, 32, 235), outline=(232, 220, 192, 255), width=6)
@@ -236,7 +236,7 @@ def _caption_overlay(text, w, h):
             break
         fs -= 2
     lh = int(fs * 1.35)
-    bh = lh * len(lines) + int(fs * 0.6)
+    bh = lh * len(lines) + int(fs * 1.15)
     ov = Image.new("RGBA", (w, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     d.rounded_rectangle((int(w * 0.03), 0, int(w * 0.97), bh - 1), radius=int(fs * 0.45), fill=(12, 10, 18, 185))
