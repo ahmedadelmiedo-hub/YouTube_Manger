@@ -217,6 +217,36 @@ def _title_overlay(title, size):
     return ov
 
 
+
+def _caption_overlay(text, w, h):
+    """Bottom subtitle strip: wraps the narration to up to 3 lines on a translucent dark plate."""
+    d0 = ImageDraw.Draw(Image.new("RGB", (4, 4)))
+    fs, f, lines = int(h * 0.052), None, []
+    while fs > 26:
+        f = ImageFont.truetype(ensure_font(), fs, layout_engine=ImageFont.Layout.BASIC)
+        words, lines, cur = text.split(), [], ""
+        for wd in words:
+            trial = (cur + " " + wd).strip()
+            if not cur or d0.textlength(_ar(trial), font=f) <= w * 0.86:
+                cur = trial
+            else:
+                lines.append(cur); cur = wd
+        lines.append(cur)
+        if len(lines) <= 3:
+            break
+        fs -= 2
+    lh = int(fs * 1.35)
+    bh = lh * len(lines) + int(fs * 0.6)
+    ov = Image.new("RGBA", (w, bh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    d.rounded_rectangle((int(w * 0.03), 0, int(w * 0.97), bh - 1), radius=int(fs * 0.45), fill=(12, 10, 18, 185))
+    y = int(fs * 0.28)
+    for l in lines:
+        t = _ar(l); tw = d.textlength(t, font=f)
+        d.text(((w - tw) / 2, y), t, font=f, fill=(245, 240, 225), stroke_width=max(2, fs // 16), stroke_fill=(0, 0, 0))
+        y += lh
+    return ov
+
 def parallax_clip(bg, fg, dur, out, size, idx, title=None, fps=24, caption=None):
     """Animated scene: slow camera move on the background, stronger move + bobbing on the subject, drifting sparkles."""
     w, h = size
@@ -235,7 +265,7 @@ def parallax_clip(bg, fg, dur, out, size, idx, title=None, fps=24, caption=None)
         if len(xs):
             cxf, cyf = float(xs.mean()), float(ys.mean())
     ov = _title_overlay(title, size) if (title and idx == 0) else None
-    cap = _title_overlay(caption, (int(w * 0.8), h)).resize((int(w * 0.8), int(_title_overlay(caption, (int(w * 0.8), h)).height))) if caption else None
+    cap = _caption_overlay(caption, w, h) if caption else None
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     try:
@@ -274,11 +304,8 @@ def parallax_clip(bg, fg, dur, out, size, idx, title=None, fps=24, caption=None)
                 if al < 1:
                     o2.putalpha(o2.split()[3].point(lambda v: int(v * al)))
                 frame.alpha_composite(o2, ((w - o2.width) // 2, int(h * 0.04)))
-            if cap is not None and t > 0.6:
-                pc = min(1.0, (t - 0.6) / 0.3)
-                sc2 = 0.7 * (0.85 + 0.15 * (1 - (1 - pc) ** 3))
-                c2 = cap.resize((max(1, int(cap.width * sc2)), max(1, int(cap.height * sc2))), Image.LANCZOS)
-                frame.alpha_composite(c2, ((w - c2.width) // 2, int(h * 0.97) - c2.height))
+            if cap is not None and t > 0.2:
+                frame.alpha_composite(cap, ((w - cap.width) // 2, int(h * 0.96) - cap.height))
             ff.stdin.write(frame.convert("RGB").tobytes())
     finally:
         ff.stdin.close(); ff.wait()
