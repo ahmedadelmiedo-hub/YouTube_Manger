@@ -12,6 +12,7 @@ VOICE = os.getenv("TTS_VOICE", "ar-EG-ShakirNeural")
 RATE = os.getenv("TTS_RATE", "-5%")
 PRIVACY = os.getenv("PRIVACY_STATUS", "unlisted")
 DRY_RUN = os.getenv("DRY_RUN", "true").lower() == "true"   # safe default: no upload
+UPLOAD_ONLY = os.getenv("UPLOAD_ONLY", "false").lower() == "true"  # publish the saved QA package, build nothing
 MAKE_SHORT = os.getenv("MAKE_SHORT", "false").lower() == "true"
 OUT = "out"; os.makedirs(OUT, exist_ok=True)
 
@@ -113,11 +114,16 @@ def main():
         print("Playlist target:", pl_name or "none")
     except Exception as e:
         print("Playlist resolve failed (non-fatal):", e)
+    src = "\n".join(f"- {s}" for s in d.get("sources", []))
+    desc = d["description"] + "\n\nالمصادر العامة:\n" + src + "\n\nاشترك لقضايا جديدة. #الملف_71"
+    shutil.copy(f"{OUT}/case.mp4", "preview/case_full.mp4")
+    json.dump({"title": title, "description": desc, "tags": d.get("tags", [])[:12],
+               "pl_id": pl_id, "pl_name": pl_name, "topic": d.get("_topic")},
+              open("preview/package.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("QA package saved: preview/case_full.mp4 + preview/package.json")
     if DRY_RUN:
         print("DRY_RUN: skipping upload; topic not used up; would add to playlist:", pl_name or pl_id or "none"); return
     yt = youtube()
-    src = "\n".join(f"- {s}" for s in d.get("sources", []))
-    desc = d["description"] + "\n\nالمصادر العامة:\n" + src + "\n\nاشترك لقضايا جديدة. #الملف_71"
     vid = upload(yt, f"{OUT}/case.mp4", title, desc, d.get("tags", [])[:12])
     print("Uploaded:", f"https://www.youtube.com/watch?v={vid}")
     cg.record_history(d["_topic"])
@@ -134,8 +140,32 @@ def main():
             print("Playlist add failed (non-fatal):", e)
 
 
+def upload_only():
+    """Publish exactly the QA-approved artifact saved by an earlier build run (preview/package.json + case_full.mp4). No regeneration."""
+    pkg = json.load(open("preview/package.json", encoding="utf-8"))
+    print("Upload-only package:", pkg.get("title"), "| playlist:", pkg.get("pl_name") or "none")
+    if DRY_RUN:
+        print("DRY_RUN: would upload preview/case_full.mp4 as:", pkg.get("title")); return
+    yt = youtube()
+    vid = upload(yt, "preview/case_full.mp4", pkg["title"], pkg["description"], pkg.get("tags", [])[:12])
+    print("Uploaded:", f"https://www.youtube.com/watch?v={vid}")
+    if pkg.get("topic"):
+        cg.record_history(pkg["topic"])
+    try:
+        from googleapiclient.http import MediaFileUpload
+        yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload("preview/thumb.jpg", mimetype="image/jpeg")).execute(); print("Thumbnail set")
+    except Exception as e:
+        print("Thumbnail failed:", e)
+    if pkg.get("pl_id"):
+        try:
+            yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pkg["pl_id"], "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute()
+            print("Added to playlist:", pkg.get("pl_name") or pkg["pl_id"])
+        except Exception as e:
+            print("Playlist add failed (non-fatal):", e)
+
+
 if __name__ == "__main__":
     try:
-        main()
+        upload_only() if UPLOAD_ONLY else main()
     except Exception as e:
         print("FAILED:", e); sys.exit(1)
