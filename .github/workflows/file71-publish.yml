@@ -5,20 +5,26 @@ on:
     branches: [file71-engine]
     paths: ["f71/**", ".github/workflows/file71-publish.yml"]
   schedule:
-    # Once a day, 18:00 UTC = 20:00 Cairo in winter (21:00 in Egypt summer time)
-    - cron: "0 18 * * *"
+    # Daily BUILD only at 06:00 UTC = 08:00 Cairo (no DST in Egypt). Builds the QA package and
+    # uploads nothing. Publishing happens only via manual dispatch (publish=true) after QA PASS.
+    - cron: "0 6 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
         description: "Build the video without uploading"
         type: boolean
         default: true
+      publish:
+        description: "Upload the QA-approved artifact saved by the latest build run (no regeneration)"
+        type: boolean
+        default: false
       privacy:
         description: "unlisted / private / public"
         default: "unlisted"
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: file71-publish-b
@@ -26,8 +32,8 @@ concurrency:
 
 jobs:
   publish:
-    # Scheduled/real runs stay off until repo variable FILE71_ENABLED is "true"; push and manual dry runs always allowed (dry only)
-    if: ${{ vars.FILE71_ENABLED == 'true' || github.event_name == 'push' || github.event.inputs.dry_run == 'true' }}
+    # Scheduled runs build only (dry). Manual publish requires FILE71_ENABLED or the publish input.
+    if: ${{ vars.FILE71_ENABLED == 'true' || github.event_name == 'push' || github.event.inputs.dry_run == 'true' || github.event.inputs.publish == 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -51,20 +57,42 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install python deps
         run: pip install -r requirements.txt
+      - name: Find latest build run with a QA package
+        if: ${{ github.event.inputs.publish == 'true' }}
+        id: findrun
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RID=""
+          for CAND in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/file71-publish.yml/runs?status=success&per_page=8" --jq '.workflow_runs[].id'); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CAND/artifacts" --jq '.artifacts[].name' | grep -qx 'file71-preview-run'; then RID="$CAND"; break; fi
+          done
+          if [ -z "$RID" ]; then echo "No successful build run carrying file71-preview-run"; exit 1; fi
+          echo "run_id=$RID" >> "$GITHUB_OUTPUT"
+          echo "Using QA package from run $RID"
+      - name: Download the QA-approved package
+        if: ${{ github.event.inputs.publish == 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: file71-preview-run
+          path: f71/preview/
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.findrun.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and publish one video
         env:
           TOPIC_INDEX: ${{ matrix.idx }}
-          DRY_RUN: ${{ github.event_name == 'push' && 'true' || github.event.inputs.dry_run || 'false' }}
+          DRY_RUN: ${{ github.event_name != 'workflow_dispatch' && 'true' || github.event.inputs.dry_run || 'false' }}
+          UPLOAD_ONLY: ${{ github.event.inputs.publish == 'true' && 'true' || 'false' }}
           PRIVACY_STATUS: ${{ github.event.inputs.privacy || vars.PRIVACY_STATUS || 'public' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(date -u +%F)" \< "2026-11-27" ]; then echo "Three videos already went out today; first scheduled upload is tomorrow."; exit 0; fi
           python scripts/video_publish.py
       - name: Save topic history
-        if: ${{ github.event_name == 'schedule' }}
+        if: ${{ github.event.inputs.publish == 'true' }}
         run: |
           git config user.name "file71-bot"
           git config user.email "file71-bot@users.noreply.github.com"
