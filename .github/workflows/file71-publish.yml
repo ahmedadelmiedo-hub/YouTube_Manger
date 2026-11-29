@@ -155,7 +155,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: file71-preview-${{ matrix.idx || 'run' }}
+          name: ${{ github.event.inputs.update_descs == 'true' && 'file71-descs-report' || format('file71-preview-{0}', matrix.idx || 'run') }}
           path: f71/preview/
           retention-days: 3
           if-no-files-found: ignore
