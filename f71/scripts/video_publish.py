@@ -114,8 +114,9 @@ def main():
         print("Playlist target:", pl_name or "none")
     except Exception as e:
         print("Playlist resolve failed (non-fatal):", e)
-    src = "\n".join(f"- {s}" for s in d.get("sources", []))
-    desc = d["description"] + "\n\nالمصادر العامة:\n" + src + "\n\nهذا الفيديو إنتاج آلي: السرد الصوتي والمرئيات مولدة بالذكاء الاصطناعي اعتمادا على المصادر الموثقة المذكورة." + "\n\nاشترك لقضايا جديدة. #الملف_71"
+    src = "\n".join(f"- {s}" for s in ((d.get("_topic") or {}).get("sources_override") or d.get("sources", [])))
+    extra = (d.get("_topic") or {}).get("desc_extra") or ""
+    desc = d["description"] + ("\n\n" + extra if extra else "") + "\n\nالمصادر العامة:\n" + src + "\n\nهذا الفيديو إنتاج آلي: السرد الصوتي والمرئيات مولدة بالذكاء الاصطناعي اعتمادا على المصادر الموثقة المذكورة." + "\n\nاشترك لقضايا جديدة. #الملف_71"
     shutil.copy(f"{OUT}/case.mp4", "preview/case_full.mp4")
     json.dump({"title": title, "description": desc, "tags": d.get("tags", [])[:12],
                "pl_id": pl_id, "pl_name": pl_name, "topic": d.get("_topic")},
