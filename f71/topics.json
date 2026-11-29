@@ -87,9 +87,12 @@
     "FBI — ملف القضية: https://www.fbi.gov/history/cases-and-criminals/aldrich-ames",
     "نيويورك تايمز، 29 أبريل 1994 — الحكم بالسجن المؤبد: https://www.nytimes.com/1994/04/29/us/spy-voices-shame-and-defiance-before-receiving-a-life-sentence.html",
     "تقرير لجنة الاستخبارات بمجلس الشيوخ الأمريكي (نوفمبر 1994): https://www.intelligence.senate.gov/wp-content/uploads/2024/08/sites-default-filesations-10390.pdf",
-    "أسوشيتد برس — تغطية القضية والأرقام (1994)"
+    "واشنطن بوست، 11 يونيو 1995 — عن كتاب Nightmover لديفيد وايز: https://www.washingtonpost.com/archive/entertainment/books/1995/06/11/the-man-who-sold-the-secrets/3440cd54-1278-4907-ba08-01861d0207cf/",
+    "أسوشيتد برس، يناير 2026 — وفاة ألدريتش أميس: https://apnews.com/article/aldrich-ames-spy-soviet-obit-2511e4b9d56dbcd825982e83d4c71f71"
    ],
-   "desc_extra": "وُعد أميس من السوفييت بمبلغ 4.6 مليون دولار لكن ما قبضه فعليا كان حوالي 2.5 مليون دولار (تقرير مجلس الشيوخ 1994 وأسوشيتد برس)."
+   "desc_extra": "وُعد أميس من السوفييت بمبلغ 4.6 مليون دولار لكن ما قبضه فعليا كان حوالي 2.5 مليون دولار (واشنطن بوست 1995 وكتاب Nightmover، وتقرير مجلس الشيوخ 1994).",
+   "hook_override": "خيانة عظمى",
+   "thumb_override": "القبض عليه عام 1994\nجاسوس السي آي إيه"
   },
   {
    "id": "btk-dennis-rader",
