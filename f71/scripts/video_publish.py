@@ -41,14 +41,15 @@ async def tts_all(scenes):
     for i, s in enumerate(scenes):
         p = f"{OUT}/voice_{i:02d}.mp3"
         if os.path.exists(p) and os.path.getsize(p) > 1000: paths.append(p); continue
-        for a in range(3):
+        for a in range(7):
             try:
                 await edge_tts.Communicate(s["narration"], VOICE, rate=RATE).save(p); break
             except Exception as e:
-                print("tts retry", i, e)
-                if a == 2: raise
-                await asyncio.sleep(3)
+                print("tts retry", i, a, e)
+                if a == 6: raise
+                await asyncio.sleep(min(60, 5 * (2 ** a)))
         paths.append(p)
+        await asyncio.sleep(1.5)
     return paths
 
 
