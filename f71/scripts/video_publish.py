@@ -98,7 +98,7 @@ def main():
     base = cv.case_scene(0, "", "folder", "", f"{OUT}/thumb_base.jpg", big=True)
     thumb = km.make_thumbnail(base, d.get("thumbnail_text") or title, f"{OUT}/thumb.jpg")
     thumb = brand_thumbnail(thumb)
-    dur = km.assemble(imgs, audios, f"{OUT}/case.mp4", (1280, 720), workdir=OUT, animate=True, title=d.get("hook_title") or title, captions=None)
+    dur = km.assemble(imgs, audios, f"{OUT}/case.mp4", (1280, 720), workdir=OUT, animate=True, title=d.get("hook_title") or title, captions=[s.get("narration", "") for s in scenes])
     print("video seconds:", round(dur))
     os.makedirs("preview", exist_ok=True); shutil.copy(thumb, "preview/thumb.jpg")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/case.mp4", "-vf", "fps=1/8,scale=320:-1,tile=4x3", "-frames:v", "1", "preview/contact.jpg"], check=True)
