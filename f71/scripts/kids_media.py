@@ -373,14 +373,14 @@ def assemble(scene_imgs, scene_audios, out, size, max_dur=None, workdir="out", a
 
 
 _DECADES = {"1900": "الأعوام 1900", "1950": "الخمسينيات", "1960": "الستينيات", "1970": "السبعينيات", "1980": "الثمانينيات", "1990": "التسعينيات", "2000": "الألفينات", "2010": "العشرينات"}
-_LATIN = {"DNA": "الحمض النووي", "FBI": "مكتب التحقيقات", "CIA": "المخابرات", "USA": "أمريكا", "UK": "بريطانيا", "TV": "التلفزيون"}
+_LATIN = {"DNA": "الحمض النووي", "FBI": "أف بي آي", "CIA": "سي آي إيه", "AP": "أسوشيتد برس", "KGB": "كي جي بي", "NASA": "ناسا", "NATO": "الناتو", "USSR": "الاتحاد السوفيتي", "USA": "أمريكا", "UK": "بريطانيا", "TV": "التلفزيون"}
 
 
 def safe_text(s):
     """The Arabic font has no Latin letters: swap known acronyms and decades for Arabic, then drop any char the font cannot draw (no empty boxes on screen)."""
     s = s or ""
     for k, v in _LATIN.items():
-        s = re.sub(r"\b" + k + r"\b", v, s)
+        s = re.sub(r"(?<![A-Za-z0-9])" + k + r"(?![A-Za-z0-9])", v, s)
     s = re.sub(r"\b(\d{4})s\b", lambda m: _DECADES.get(m.group(1), m.group(1)), s)
     try:
         from fontTools.ttLib import TTFont
