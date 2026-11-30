@@ -26,6 +26,10 @@ on:
         description: "Apply f71/desc_updates.json to already published videos (description and optional title only). No upload, no delete."
         type: boolean
         default: false
+      upload_short:
+        description: "Upload the QA-approved Short committed at f71/short/ (short.mp4 + short.json). One video only. Needs privacy input."
+        type: boolean
+        default: false
       privacy:
         description: "unlisted / private / public"
         default: "unlisted"
@@ -66,7 +70,7 @@ jobs:
       - name: Install python deps
         run: pip install -r requirements.txt
       - name: Find latest build run with a QA package
-        if: ${{ github.event.inputs.publish == 'true' || github.event.inputs.cut_scene9 == 'true' }}
+        if: ${{ github.event.inputs.publish == 'true' || github.event.inputs.cut_scene9 == 'true' || github.event.inputs.upload_short == 'true' }}
         id: findrun
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -79,7 +83,7 @@ jobs:
           echo "run_id=$RID" >> "$GITHUB_OUTPUT"
           echo "Using QA package from run $RID"
       - name: Download the QA-approved package
-        if: ${{ github.event.inputs.publish == 'true' || github.event.inputs.cut_scene9 == 'true' }}
+        if: ${{ github.event.inputs.publish == 'true' || github.event.inputs.cut_scene9 == 'true' || github.event.inputs.upload_short == 'true' }}
         uses: actions/download-artifact@v4
         with:
           name: file71-preview-run
@@ -139,8 +143,29 @@ jobs:
               print("desc match", it["id"], ok)
           print("verified", len(after))
           PY
+      - name: Build the QA-approved Short from the published video file; upload only when dry_run is false
+        if: ${{ github.event.inputs.upload_short == 'true' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          PRIVACY_STATUS: ${{ github.event.inputs.privacy || 'public' }}
+          DRYRUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          bash short/build_short.sh | tee preview/short_probe.txt
+          if [ "$DRYRUN" = "true" ]; then echo "dry run: built only, nothing uploaded"; exit 0; fi
+          python - <<'PY'
+          import json, sys
+          sys.path.insert(0, "scripts")
+          import video_publish as vp
+          m = json.load(open("short/short.json", encoding="utf-8"))
+          yt = vp.youtube()
+          vid = vp.upload(yt, "preview/short.mp4", m["title"], m["description"], m.get("tags", [])[:12])
+          print("Uploaded:", "https://www.youtube.com/shorts/" + vid)
+          open("preview/short_result.txt", "w").write(vid)
+          PY
       - name: Build and publish one video
-        if: ${{ github.event.inputs.cut_scene9 != 'true' && github.event.inputs.update_descs != 'true' }}
+        if: ${{ github.event.inputs.cut_scene9 != 'true' && github.event.inputs.update_descs != 'true' && github.event.inputs.upload_short != 'true' }}
         env:
           TOPIC_INDEX: ${{ matrix.idx }}
           DRY_RUN: ${{ github.event_name != 'workflow_dispatch' && 'true' || github.event.inputs.dry_run || 'false' }}
@@ -163,7 +188,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event.inputs.update_descs == 'true' && 'file71-descs-report' || format('file71-preview-{0}', matrix.idx || 'run') }}
+          name: ${{ github.event.inputs.update_descs == 'true' && 'file71-descs-report' || github.event.inputs.upload_short == 'true' && 'file71-short-report' || format('file71-preview-{0}', matrix.idx || 'run') }}
           path: f71/preview/
           retention-days: 3
           if-no-files-found: ignore
