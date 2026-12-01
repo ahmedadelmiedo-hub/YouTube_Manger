@@ -170,7 +170,8 @@ def main():
     desc = d["description"] + ("\n\n" + extra if extra else "") + "\n\nالمصادر العامة:\n" + src + "\n\nهذا الفيديو إنتاج آلي: السرد الصوتي والمرئيات مولدة بالذكاء الاصطناعي اعتمادا على المصادر الموثقة المذكورة." + "\n\nاشترك لقضايا جديدة. #الملف_71"
     shutil.copy(f"{OUT}/case.mp4", "preview/case_full.mp4")
     json.dump({"title": title, "description": desc, "tags": d.get("tags", [])[:12],
-               "pl_id": pl_id, "pl_name": pl_name, "topic": d.get("_topic")},
+               "pl_id": pl_id, "pl_name": pl_name, "topic": d.get("_topic"),
+               "scenes": d.get("scenes"), "fact_check": d.get("fact_check")},
               open("preview/package.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("QA package saved: preview/case_full.mp4 + preview/package.json")
     if DRY_RUN:
