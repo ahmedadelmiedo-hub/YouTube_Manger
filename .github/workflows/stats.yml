@@ -1,0 +1,54 @@
+# Place at .github/workflows/stats.yml in each channel repo.
+# Free: uses the repo's existing Actions minutes and the existing YT_TOKEN_JSON secret.
+# No new secrets, no new API keys, no new scopes.
+name: stats
+on:
+  schedule:
+    - cron: "10 18 * * *"   # 20:10 Cairo (UTC+2), before the 21:00 report
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stats
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+
+      # Fails the job and prints the alert line when the token is dead or ~48h from dying.
+      - name: Token guard
+        env:
+          YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python analytics/token_guard.py --state data/token_health.json --repo "$GITHUB_REPOSITORY"
+
+      - name: Collect stats
+        env:
+          YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python analytics/collect_stats.py --out data/metrics.csv
+
+      - name: Build report
+        run: python analytics/report.py --csv data/metrics.csv --out data/report.md
+
+      - name: Show report in the run summary
+        if: always()
+        run: cat data/report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Commit state and metrics
+        if: always()
+        run: |
+          git config user.name "es-stats"
+          git config user.email "stats@elaswanystudios.local"
+          git add data/metrics.csv data/report.md data/token_health.json
+          git diff --quiet --cached || git commit -m "stats: $(date -u +%F)"
+          git push
