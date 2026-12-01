@@ -3,7 +3,7 @@ import json, os, re, time, requests
 
 TOPICS_FILE = os.getenv("TOPICS_FILE", "topics.json")
 HISTORY_FILE = os.getenv("HISTORY_FILE", "history.json")
-MODELS = [m.strip() for m in os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite,gemini-3.8-flash").split(",") if m.strip()]
+MODELS = [m.strip() for m in os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite,gemini-flash-latest,gemini-3.8-flash").split(",") if m.strip()]
 KINDS = "folder, magnifier, clock, pin, scale, dna, document, handcuffs"
 
 
@@ -57,7 +57,7 @@ sources_verifiable (true/false: هل المصادر التالية موجودة 
 المشاهد:
 {lines}"""
     last = None
-    for model in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"):
+    for model in ("gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3.8-flash"):
         for t in range(3):
             try:
                 v = _grounded(model, q, key)
