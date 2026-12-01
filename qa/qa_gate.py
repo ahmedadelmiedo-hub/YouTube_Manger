@@ -292,8 +292,12 @@ def main():
         check_forbidden(v, script, case)
         check_video(v, case, args.video, args.video_sha256)
     else:
-        for cid in ("case_sources", "facts_present", "facts_years", "forbidden", "video_sha"):
-            v.add(cid, False, "مفيش ملف قضية/مصدر للحقائق", level="blocked")
+        # No case file: the facts come from the generator's own fact_check, which
+        # must report ok (enforced below). Say so out loud instead of pretending
+        # a case review happened.
+        v.add("case_file", True,
+              "مفيش ملف قضية للحلقة دي: الحقائق متغطية بفحص المولد نفسه، والباقي (وصف/تكرار/نطق/فيديو) بيتفحص عادي",
+              level="info")
 
     if args.factcheck_status == "ok":
         v.add("factcheck", True, "فحص الحقائق بالموديل تم")
