@@ -75,6 +75,52 @@ def upload(yt, path, title, desc, tags):
     return resp["id"]
 
 
+def qa_precheck(video_path, title, description, scenes, fact_check):
+    """Fail-closed gate: nothing uploads unless the QA gate passes on this exact file.
+
+    Raises SystemExit when the gate fails or cannot verify, so a broken check stops
+    the upload instead of shipping an unchecked video.
+    """
+    import tempfile
+    fc = fact_check or {}
+    case_id = os.getenv("QA_CASE_ID", "").strip()
+    if (fc.get("sources_verifiable") is False or fc.get("case_really_closed") is False
+            or fc.get("key_facts_disputed") is True):
+        status = "fail"
+    elif case_id:
+        # A documented case file carries the fact review for this episode; the gate
+        # says so in its report instead of claiming a model run.
+        status = "case_file"
+    elif fc:
+        status = "ok"
+    else:
+        status = "unavailable"
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+    gate = os.path.join(root, "qa", "qa_gate.py")
+    cases = os.path.join(root, "qa", "cases.json")
+    script_override = os.getenv("QA_SCRIPT_FILE", "").strip()
+    if script_override:
+        script_text = open(script_override, encoding="utf-8").read()
+    else:
+        script_text = "\n".join(s.get("narration", "") for s in (scenes or []))
+    if not os.path.exists(gate):
+        raise SystemExit(f"QA BLOCKED: مفيش بوابة جودة في {gate} — مفيش رفع")
+    with tempfile.TemporaryDirectory() as td:
+        sp = os.path.join(td, "script.txt")
+        open(sp, "w", encoding="utf-8").write(script_text)
+        dp = os.path.join(td, "desc.txt")
+        open(dp, "w", encoding="utf-8").write(description or "")
+        cmd = [sys.executable, gate, "--script", sp, "--description", dp,
+               "--video", video_path, "--factcheck-status", status]
+        if case_id:
+            if not os.path.exists(cases):
+                raise SystemExit(f"QA BLOCKED: QA_CASE_ID={case_id} لكن qa/cases.json مش موجود — مفيش رفع")
+            cmd += ["--cases", cases, "--case-id", case_id]
+        print("QA gate:", " ".join(cmd))
+        if subprocess.run(cmd).returncode != 0:
+            raise SystemExit("QA BLOCKED: البوابة رفضت أو مقدرتش تتحقق — مفيش رفع")
+
+
 def brand_thumbnail(path):
     """Fixed channel branding on every thumbnail: top-left stamp plate and a red strip along the bottom edge."""
     from PIL import Image, ImageDraw
@@ -124,11 +170,13 @@ def main():
     desc = d["description"] + ("\n\n" + extra if extra else "") + "\n\nالمصادر العامة:\n" + src + "\n\nهذا الفيديو إنتاج آلي: السرد الصوتي والمرئيات مولدة بالذكاء الاصطناعي اعتمادا على المصادر الموثقة المذكورة." + "\n\nاشترك لقضايا جديدة. #الملف_71"
     shutil.copy(f"{OUT}/case.mp4", "preview/case_full.mp4")
     json.dump({"title": title, "description": desc, "tags": d.get("tags", [])[:12],
-               "pl_id": pl_id, "pl_name": pl_name, "topic": d.get("_topic")},
+               "pl_id": pl_id, "pl_name": pl_name, "topic": d.get("_topic"),
+               "scenes": d.get("scenes"), "fact_check": d.get("fact_check")},
               open("preview/package.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("QA package saved: preview/case_full.mp4 + preview/package.json")
     if DRY_RUN:
         print("DRY_RUN: skipping upload; topic not used up; would add to playlist:", pl_name or pl_id or "none"); return
+    qa_precheck(f"{OUT}/case.mp4", title, desc, scenes, d.get("fact_check"))
     yt = youtube()
     vid = upload(yt, f"{OUT}/case.mp4", title, desc, d.get("tags", [])[:12])
     print("Uploaded:", f"https://www.youtube.com/watch?v={vid}")
@@ -152,6 +200,8 @@ def upload_only():
     print("Upload-only package:", pkg.get("title"), "| playlist:", pkg.get("pl_name") or "none")
     if DRY_RUN:
         print("DRY_RUN: would upload preview/case_full.mp4 as:", pkg.get("title")); return
+    qa_precheck("preview/case_full.mp4", pkg["title"], pkg["description"],
+                pkg.get("scenes", []), pkg.get("fact_check", {}))
     yt = youtube()
     vid = upload(yt, "preview/case_full.mp4", pkg["title"], pkg["description"], pkg.get("tags", [])[:12])
     print("Uploaded:", f"https://www.youtube.com/watch?v={vid}")

@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "_doc": "قاموس نطق الأسماء الأجنبية. bad = صيغ غلط اتقالت قبل كده أو ممنوعة. latin_ok = كلمات لاتينية مسموحة في السكريبت زي أسماء العلامات.",
+  "names": [
+    {
+      "latin": "Jeffrey Skilling",
+      "ar": "جيفري سكيلينج",
+      "bad": [
+        "جيفري سكلين",
+        "سكلين"
+      ],
+      "note": "قالها الراوي غلط في فيديو إنرون 0:44"
+    },
+    {
+      "latin": "Enron",
+      "ar": "إنرون",
+      "bad": []
+    },
+    {
+      "latin": "Kenneth Lay",
+      "ar": "كينيث لاي",
+      "bad": []
+    },
+    {
+      "latin": "Andrew Fastow",
+      "ar": "أندرو فاستو",
+      "bad": []
+    },
+    {
+      "latin": "Arthur Andersen",
+      "ar": "آرثر أندرسن",
+      "bad": []
+    },
+    {
+      "latin": "Sherron Watkins",
+      "ar": "شيرون واتكينز",
+      "bad": []
+    },
+    {
+      "latin": "Aldrich Ames",
+      "ar": "ألدريتش أميس",
+      "bad": []
+    },
+    {
+      "latin": "Bernie Madoff",
+      "ar": "بيرني مادوف",
+      "bad": [
+        "مادوفف"
+      ]
+    },
+    {
+      "latin": "Kevin Mitnick",
+      "ar": "كيفن ميتنيك",
+      "bad": []
+    },
+    {
+      "latin": "Azzam Azzam",
+      "ar": "عزام عزام",
+      "bad": []
+    },
+    {
+      "latin": "Raya and Sakina",
+      "ar": "ريا وسكينة",
+      "bad": [
+        "رأيا وسكينه"
+      ]
+    },
+    {
+      "latin": "Golden State Killer",
+      "ar": "قاتل الولاية الذهبية",
+      "bad": []
+    },
+    {
+      "latin": "WorldCom",
+      "ar": "وورلدكوم",
+      "bad": []
+    },
+    {
+      "latin": "Charles Ponzi",
+      "ar": "تشارلز بونزي",
+      "bad": []
+    },
+    {
+      "latin": "Pablo Escobar",
+      "ar": "بابلو إسكوبار",
+      "bad": []
+    },
+    {
+      "latin": "Al Capone",
+      "ar": "آل كابوني",
+      "bad": []
+    },
+    {
+      "latin": "Ted Bundy",
+      "ar": "تيد بندي",
+      "bad": []
+    },
+    {
+      "latin": "Jack the Ripper",
+      "ar": "جاك السفاح",
+      "bad": []
+    },
+    {
+      "latin": "Silicon Valley",
+      "ar": "سيليكون فالي",
+      "bad": []
+    },
+    {
+      "latin": "Google",
+      "ar": "جوجل",
+      "bad": [
+        "غوغل"
+      ]
+    },
+    {
+      "latin": "YouTube",
+      "ar": "يوتيوب",
+      "bad": [
+        "يوتوب"
+      ]
+    },
+    {
+      "latin": "Facebook",
+      "ar": "فيسبوك",
+      "bad": [
+        "فيس بوك"
+      ]
+    },
+    {
+      "latin": "TikTok",
+      "ar": "تيك توك",
+      "bad": [
+        "تيكتوك"
+      ]
+    },
+    {
+      "latin": "WhatsApp",
+      "ar": "واتساب",
+      "bad": [
+        "واتس اب"
+      ]
+    },
+    {
+      "latin": "Samsung",
+      "ar": "سامسونج",
+      "bad": [
+        "سامسونغ"
+      ]
+    },
+    {
+      "latin": "Xiaomi",
+      "ar": "شاومي",
+      "bad": []
+    },
+    {
+      "latin": "iPhone",
+      "ar": "آيفون",
+      "bad": [
+        "اي فون"
+      ]
+    },
+    {
+      "latin": "Android",
+      "ar": "أندرويد",
+      "bad": []
+    },
+    {
+      "latin": "Wi-Fi",
+      "ar": "واي فاي",
+      "bad": [
+        "وايفاي",
+        "واي-فاي"
+      ]
+    },
+    {
+      "latin": "Bluetooth",
+      "ar": "بلوتوث",
+      "bad": [
+        "بلوتووث"
+      ]
+    },
+    {
+      "latin": "VPN",
+      "ar": "في بي إن",
+      "bad": []
+    },
+    {
+      "latin": "Gemini",
+      "ar": "جيميناي",
+      "bad": [
+        "جيميني"
+      ]
+    },
+    {
+      "latin": "OpenAI",
+      "ar": "أوبن إيه آي",
+      "bad": []
+    },
+    {
+      "latin": "ChatGPT",
+      "ar": "شات جي بي تي",
+      "bad": []
+    }
+  ],
+  "latin_ok": [
+    "YouTube",
+    "Shorts",
+    "TikTok",
+    "Facebook",
+    "Instagram",
+    "WhatsApp",
+    "Wi-Fi",
+    "VPN",
+    "USB",
+    "RAM",
+    "CPU",
+    "OLED",
+    "QLED",
+    "LCD",
+    "AI",
+    "5G",
+    "4G",
+    "GB",
+    "MB",
+    "mAh",
+    "W",
+    "Hz",
+    "Pro",
+    "Max",
+    "Plus",
+    "Lite",
+    "Ultra"
+  ]
+}

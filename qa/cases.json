@@ -1,0 +1,226 @@
+{
+  "cairo-antiquities": {
+    "id": "cairo-antiquities",
+    "title": "قضية من محافظة | القاهرة: الحكم النهائي في الآثار الكبرى",
+    "governorate": "القاهرة (استثناء أول حلقة)",
+    "video_sha256": "7aae356a9bbf71e06ca82bb387054e1e0e99699438b498a564153fb9f747229b",
+    "sources": [
+      "https://gate.ahram.org.eg/News/3998327.aspx",
+      "https://www.maspero.eg/egypt/2023/01/19/327967/%C2%A0%D8%A7%D9%84%D9%86%D9%82%D8%B6-%D8%AA%D9%82%D8%B6%D9%8A-%D8%A8%D8%A7%D9%84%D8%B3%D8%AC%D9%86-5-%D8%B3%D9%86%D9%88%D8%A7%D8%AA-%D8%B6%D8%AF-%D8%B9%D9%84%D8%A7%D8%A1-%D8%AD%D8%B3%D8%A7%D9%86%D9%8A%D9%86-%D9%883-%D8%B3%D9%86%D9%88%D8%A7%D8%AA-%D8%B6%D8%AF-%D8%AD%D8%B3%D9%86-%D8%B1%D8%A7%D8%AA%D8%A8",
+      "https://arabic.cnn.com/middle-east/article/2023/01/19/egypt-sentence-3-years-imprisonment-hassan-ratib"
+    ],
+    "allowed_years": [
+      2023
+    ],
+    "facts": [
+      {
+        "label": "سنة حكم النقض",
+        "value": "2023"
+      },
+      {
+        "label": "عقوبة رجل الأعمال بعد النقض",
+        "value": "3 سنوات"
+      },
+      {
+        "label": "عقوبة النائب السابق بعد النقض",
+        "value": "5 سنوات"
+      },
+      {
+        "label": "المحكمة",
+        "value": "النقض"
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "label": "اسم",
+        "value": "حسن راتب"
+      },
+      {
+        "label": "اسم",
+        "value": "علاء حسانين"
+      },
+      {
+        "label": "الغرامة",
+        "value": "مليون"
+      },
+      {
+        "label": "حكم الجنايات الأول",
+        "value": "10 سنوات"
+      },
+      {
+        "label": "عدد المتهمين",
+        "value": "23 متهم"
+      }
+    ],
+    "notes": {
+      "omitted_from_video": "الأسماء والغرامة وعدد المتهمين والقطع ولقب \"الجن والعفاريت\" (حسب النطاق المعتمد)",
+      "not_verified": [
+        "تاريخ حكم الجنايات الأول غير مثبت في المصادر المقروءة",
+        "لا تعميم على الملفات المتصلة ولا الأحكام الغيابية",
+        "الوضع الحالي للمحكوم عليهما غير مفحوص"
+      ]
+    }
+  },
+  "minya-exams": {
+    "id": "minya-exams",
+    "title": "قضية من محافظة | المنيا: تسريب امتحانات الثانوية",
+    "governorate": "المنيا (بني مزار)",
+    "video_sha256": "9aee887e9041e26d412a9bb664345569beb7f450ed2fefabdeda22de44ddb758",
+    "sources": [
+      "https://www.youm7.com/story/2009/5/6/%D8%AA%D8%A3%D9%8A%D9%8A%D8%AF-%D8%AD%D8%A8%D8%B3-6-%D9%85%D8%AA%D9%87%D9%85%D9%8A%D9%86-%D9%81%D9%89-%D9%82%D8%B6%D9%8A%D8%A9-%D8%AA%D8%B3%D8%B1%D9%8A%D8%A8-%D8%A7%D9%84%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86%D8%A7%D8%AA-%D8%A8%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%A7/96361",
+      "https://www.almasryalyoum.com/news/details/67942",
+      "https://elbashayer.com/49548/"
+    ],
+    "allowed_years": [
+      2009
+    ],
+    "facts": [
+      {
+        "label": "المحكمة",
+        "value": "النقض"
+      },
+      {
+        "label": "اللجنة",
+        "value": "بني مزار"
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "label": "مدة سجن غير مثبتة",
+        "value": "6 سنوات"
+      },
+      {
+        "label": "عدد المتهمين",
+        "value": "6 متهمين"
+      }
+    ],
+    "notes": {
+      "omitted_from_video": "الأسماء والمدد والمبالغ وطرق التسريب",
+      "not_verified": [
+        "اسم رئيس اللجنة ومدة سجنه (مصادر متعارضة)",
+        "تاريخ حكم الجنايات الأول من مصدر غير رسمي فقط",
+        "استقلال سلسلة الخبر بين الصحف غير مثبت",
+        "الوضع الحالي للمحكوم عليه"
+      ]
+    }
+  },
+  "portsaid-customs": {
+    "id": "portsaid-customs",
+    "title": "قضية من محافظة | بورسعيد: رشوة رئيس الجمارك",
+    "governorate": "بورسعيد",
+    "video_sha256": "9b941f2cfecbcba890e781960d290781f4d354222fb8cfc3dda2c2af05d82f52",
+    "sources": [
+      "https://www.youm7.com/story/2020/2/23/%D8%A7%D9%84%D9%86%D9%82%D8%B6-%D8%AA%D8%A4%D9%8A%D8%AF-%D8%A7%D9%84%D8%B3%D8%AC%D9%86-%D8%A7%D9%84%D9%85%D8%B4%D8%AF%D8%AF-10-%D8%B3%D9%86%D9%88%D8%A7%D8%AA-%D9%84%D8%B1%D8%A6%D9%8A%D8%B3-%D9%85%D8%B5%D9%84%D8%AD%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D8%B1%D9%83-%D8%A7%D9%84%D8%B3%D8%A7%D8%A8%D9%82/4643021",
+      "https://almalnews.com/692223/%D8%B1%D9%81%D8%B6-%D8%B7%D8%B9%D9%86-%D8%B1%D8%A6%D9%8A%D8%B3-%D9%85%D8%B5%D9%84%D8%AD%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D8%B1%D9%83-%D8%A7%D9%84%D8%B3%D8%A7%D8%A8%D9%82-%D9%88%D8%AA%D8%A3%D9%8A%D9%8A%D8%AF/",
+      "https://www.aleqaria.com.eg/post/details/10007/%D8%A7%D9%84%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%89-%D8%A8%D8%B3%D8%AC%D9%86-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D8%B1%D9%83-%D8%A7%D9%84%D8%B3%D8%A7%D8%A8%D9%82-%D8%B3%D9%86%D9%88%D8%A7%D8%AA-%D9%81%D9%89-%D9%82%D8%B6%D9%8A%D8%A9-%D8%B1%D8%B4%D9%88%D8%A9"
+    ],
+    "allowed_years": [
+      2020
+    ],
+    "facts": [
+      {
+        "label": "سنة حكم النقض",
+        "value": "2020"
+      },
+      {
+        "label": "العقوبة",
+        "value": "10 سنوات"
+      },
+      {
+        "label": "المحكمة",
+        "value": "النقض"
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "label": "اسم",
+        "value": "جمال عبد العظيم"
+      },
+      {
+        "label": "الغرامة",
+        "value": "768"
+      },
+      {
+        "label": "اسم",
+        "value": "المنصوري"
+      },
+      {
+        "label": "اسم",
+        "value": "حجاج"
+      },
+      {
+        "label": "اسم",
+        "value": "محمود فؤاد"
+      },
+      {
+        "label": "اسم",
+        "value": "السيد طه"
+      },
+      {
+        "label": "شهر حكم الجنايات (غير مثبت)",
+        "value": "ابريل 2019"
+      }
+    ],
+    "notes": {
+      "omitted_from_video": "الأسماء والغرامة والمبالغ والأطراف الأخرى",
+      "not_verified": [
+        "الوضع الحالي للسجن أو الإفراج",
+        "تاريخ حكم الجنايات بالتحديد (الشهر فقط من صياغة المصدر: \"أبريل الماضي\")"
+      ]
+    }
+  },
+  "sharqia-judge": {
+    "id": "sharqia-judge",
+    "title": "قضية من محافظة | الشرقية: رشوة قاضي الزقازيق",
+    "governorate": "الشرقية (جنايات الزقازيق)",
+    "video_sha256": "261b9978252fc575914dab3b2cd0a9e7c52da6ccf8b5baccdd641ac8a6913f9d",
+    "sources": [
+      "https://gate.ahram.org.eg/News/2374081.aspx",
+      "https://www.elwatannews.com/news/details/4591628",
+      "https://www.eremnews.com/news/2178026",
+      "https://www.almasryalyoum.com/news/details/1473378"
+    ],
+    "allowed_years": [
+      2020
+    ],
+    "facts": [
+      {
+        "label": "سنة حكم النقض",
+        "value": "2020"
+      },
+      {
+        "label": "العقوبة",
+        "value": "10 سنوات"
+      },
+      {
+        "label": "المحكمة",
+        "value": "النقض"
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "label": "اسم",
+        "value": "صابر نصر غلاب"
+      },
+      {
+        "label": "مبلغ متعارض",
+        "value": "400"
+      },
+      {
+        "label": "مبلغ متعارض",
+        "value": "300"
+      },
+      {
+        "label": "مبلغ متعارض",
+        "value": "الف جنيه"
+      }
+    ],
+    "notes": {
+      "omitted_from_video": "الأسماء والمبالغ والأعمار وأي تفاصيل عن القضية الأصلية",
+      "not_verified": [
+        "المبالغ متعارضة بين المصادر (مثلا 400 ألف طلب و300 ألف تقاضى بحسب الأهرام، و300 ألف دفعة أولى بحسب المصري اليوم): حُذفت من الحلقة",
+        "لا تفاصيل القضية الأصلية"
+      ]
+    }
+  }
+}
