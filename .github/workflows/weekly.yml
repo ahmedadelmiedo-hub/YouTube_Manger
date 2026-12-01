@@ -1,0 +1,28 @@
+# Place at .github/workflows/weekly.yml in each channel repo.
+# Sunday 19:00 Cairo (17:00 UTC) — the weekly decision report Ahmed asked for.
+name: weekly-decisions
+on:
+  schedule:
+    - cron: "0 17 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Weekly decisions
+        run: python analytics/weekly.py --csv data/metrics.csv --index data/content_index.json --out data/weekly.md
+      - name: Show in the run summary
+        run: cat data/weekly.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        run: |
+          git config user.name "es-stats"
+          git config user.email "stats@elaswanystudios.local"
+          git add data/weekly.md
+          git diff --quiet --cached || git commit -m "weekly: $(date -u +%F)"
+          git push
