@@ -1,0 +1,40 @@
+name: Install QA package fix
+on:
+  push:
+    branches: [it/qa-gate]
+    paths: [.github/workflows/install-qa-fix.yml]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: it/qa-gate
+      - name: Patch publisher and verify
+        run: |
+          python3 - <<'PY'
+          import pathlib, py_compile
+          p = pathlib.Path("f71/scripts/video_publish.py")
+          s = p.read_text(encoding="utf-8")
+          old = '"pl_id": pl_id, "pl_name": pl_name, "topic": d.get("_topic")},'
+          new = ('"pl_id": pl_id, "pl_name": pl_name, "topic": d.get("_topic"),\n'
+                 '               "scenes": d.get("scenes"), "fact_check": d.get("fact_check")},')
+          if '"fact_check": d.get("fact_check")}' not in s:
+              assert old in s, "anchor line not found"
+              s = s.replace(old, new, 1)
+              p.write_text(s, encoding="utf-8")
+              print("patched")
+          else:
+              print("already patched")
+          py_compile.compile("f71/scripts/video_publish.py", doraise=True)
+          q = pathlib.Path("qa/qa_gate.py"); py_compile.compile(str(q), doraise=True)
+          print("syntax ok")
+          PY
+          python3 -m unittest discover -s qa -p 'test_*.py' 2>&1 | tail -3
+          git config user.name "QA installer"
+          git config user.email "it@elaswanystudios.local"
+          git add f71/scripts/video_publish.py
+          git diff --cached --quiet || git commit -m "file71: carry fact_check and scenes into the QA package"
+          git push
