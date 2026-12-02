@@ -58,7 +58,7 @@ sources_verifiable (true/false: هل المصادر التالية موجودة 
 {lines}"""
     last = None
     key = os.getenv("GEMINI_FACTCHECK_KEY") or key
-    for model in [m.strip() for m in os.getenv("FACTCHECK_MODELS", "gemini-2.5-flash,gemini-2.0-flash").split(",") if m.strip()]:
+    for model in [m.strip() for m in os.getenv("FACTCHECK_MODELS", "gemini-2.5-flash").split(",") if m.strip()]:
         for t in range(3):
             try:
                 v = _grounded(model, q, key)
