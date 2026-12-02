@@ -58,7 +58,7 @@ sources_verifiable (true/false: هل المصادر التالية موجودة 
 {lines}"""
     last = None
     key = os.getenv("GEMINI_FACTCHECK_KEY") or key
-    for model in [m.strip() for m in os.getenv("FACTCHECK_MODELS", "gemini-2.5-flash").split(",") if m.strip()]:
+    for model in [m.strip() for m in os.getenv("FACTCHECK_MODELS", "gemini-3.5-flash-lite,gemini-2.5-flash-lite").split(",") if m.strip()]:
         for t in range(3):
             try:
                 v = _grounded(model, q, key)
@@ -77,7 +77,7 @@ sources_verifiable (true/false: هل المصادر التالية موجودة 
             except RuntimeError:
                 raise
             except Exception as e:
-                last = e; print(f"[factcheck:{model}] {e}"); time.sleep(45 * (t + 1))
+                last = e; print(f"[factcheck:{model}] {e}"); time.sleep(45 * (2 ** t))
     raise RuntimeError(f"fact-check could not run: {last}")
 
 
