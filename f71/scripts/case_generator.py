@@ -69,7 +69,19 @@ sources_verifiable (true/false: هل المصادر التالية موجودة 
       for ki, key in enumerate(keys):
         for t in range(3):
             try:
-                v = _grounded(model, q, key)
+                try:
+                    v = _grounded(model, q, key)
+                except requests.HTTPError as ge:
+                    # Web-search grounding is a separate (often exhausted/paid) quota. A 429/404 on
+                    # grounding is not a verdict on the case, so retry the same audit without search
+                    # and mark it so the package shows the gate ran ungrounded.
+                    if ge.response is not None and ge.response.status_code in (400, 404, 429):
+                        print(f"[factcheck:{model} key{ki+1}] grounding unavailable ({ge.response.status_code}); retrying without web search")
+                        v = _call(model, q, key)
+                        v = json.loads(re.search(r"\{.*\}", v, re.S).group(0))
+                        v["_grounding"] = False
+                    else:
+                        raise
                 bad = {x["i"] for x in v.get("verdicts", []) if not x.get("ok", True)}
                 data["fact_check"] = v
                 if v.get("sources_verifiable") is False:
