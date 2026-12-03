@@ -1,0 +1,40 @@
+name: Upload final (File71)
+
+on:
+  workflow_dispatch:
+    inputs:
+      item:
+        description: "memnon | qalyubia"
+        required: true
+      publish_at:
+        description: "RFC3339 with offset e.g. 2026-12-03T18:00:00+02:00. Empty = publish now."
+        required: false
+        default: ""
+      privacy:
+        description: "public | private | unlisted"
+        required: false
+        default: "public"
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install -q google-api-python-client google-auth google-auth-oauthlib
+      - name: Upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          ITEM: ${{ github.event.inputs.item }}
+          PUBLISH_AT: ${{ github.event.inputs.publish_at }}
+          PRIVACY: ${{ github.event.inputs.privacy }}
+        run: python f71/finals/upload_final.py
