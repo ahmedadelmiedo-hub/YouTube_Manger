@@ -223,5 +223,10 @@ def upload_only():
 if __name__ == "__main__":
     try:
         upload_only() if UPLOAD_ONLY else main()
+    except cg.FactCheckUnavailable as e:
+        # Gate could not run (quota/network): log it, publish nothing, keep the run green so the
+        # next scheduled run retries. A QA *refusal* still fails hard below.
+        print("SKIPPED: fact-check gate could not run, nothing built or published this run ->", e)
+        sys.exit(0)
     except Exception as e:
         print("FAILED:", e); sys.exit(1)

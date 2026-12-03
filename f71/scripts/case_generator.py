@@ -4,6 +4,10 @@ import json, os, re, time, requests
 TOPICS_FILE = os.getenv("TOPICS_FILE", "topics.json")
 HISTORY_FILE = os.getenv("HISTORY_FILE", "history.json")
 MODELS = [m.strip() for m in os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite,gemini-flash-latest,gemini-3.8-flash").split(",") if m.strip()]
+
+class FactCheckUnavailable(RuntimeError):
+    """The fact-check gate could not run (API quota, rate limit or network). The caller must skip publishing, not fail the run."""
+
 KINDS = "folder, magnifier, clock, pin, scale, dna, document, handcuffs"
 
 
@@ -57,8 +61,12 @@ sources_verifiable (true/false: هل المصادر التالية موجودة 
 المشاهد:
 {lines}"""
     last = None
-    key = os.getenv("GEMINI_FACTCHECK_KEY") or key
+    writer_key = key
+    # Try the dedicated fact-check key first, then fall back to the writer key, so one exhausted
+    # quota does not stop the gate (a 429 on one key is not a verdict on the case).
+    keys = [k for k in dict.fromkeys([os.getenv("GEMINI_FACTCHECK_KEY"), writer_key]) if k]
     for model in [m.strip() for m in os.getenv("FACTCHECK_MODELS", "gemini-2.5-flash").split(",") if m.strip()]:
+      for ki, key in enumerate(keys):
         for t in range(3):
             try:
                 v = _grounded(model, q, key)
@@ -77,8 +85,8 @@ sources_verifiable (true/false: هل المصادر التالية موجودة 
             except RuntimeError:
                 raise
             except Exception as e:
-                last = e; print(f"[factcheck:{model}] {e}"); time.sleep(45 * (2 ** t))
-    raise RuntimeError(f"fact-check could not run: {last}")
+                last = e; print(f"[factcheck:{model} key{ki+1}] {e}"); time.sleep(45 * (2 ** t))
+    raise FactCheckUnavailable(f"fact-check could not run: {last}")
 
 
 def generate_case():

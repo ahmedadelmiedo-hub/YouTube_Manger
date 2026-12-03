@@ -66,7 +66,12 @@ jobs:
       - name: Check publisher exists
         run: test -f scripts/video_publish.py
       - name: Install system deps
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: |
+          if command -v ffmpeg >/dev/null 2>&1; then
+            echo "ffmpeg already installed: $(ffmpeg -version | head -1)"
+          else
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
       - name: Install python deps
         run: pip install -r requirements.txt
       - name: Find latest build run with a QA package
