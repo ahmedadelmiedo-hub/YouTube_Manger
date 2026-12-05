@@ -1,8 +1,8 @@
 {
  "app_mode": "unknown",
  "last_ok_at": "2026-12-02T15:05:00Z",
- "last_check_at": "2026-12-03T19:29:24Z",
- "consecutive_failures": 1,
+ "last_check_at": "2026-12-05T00:53:10Z",
+ "consecutive_failures": 2,
  "last_error": "token refresh failed and no access token: HTTP Error 400: Bad Request",
  "first_ok_at": "2026-12-01T01:50:31Z"
 }
