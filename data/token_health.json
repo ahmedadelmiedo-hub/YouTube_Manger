@@ -1,8 +1,14 @@
 {
- "app_mode": "unknown",
+ "app_mode": "production",
  "last_ok_at": "2026-12-06T08:03:52Z",
  "last_check_at": "2026-12-06T08:03:52Z",
  "consecutive_failures": 0,
  "last_error": null,
- "first_ok_at": "2026-12-01T01:50:31Z"
+ "first_ok_at": "2026-12-01T01:50:31Z",
+ "reauthorized_at": "2026-12-06T07:59:01Z",
+ "credentials_updated_on": "2026-12-06",
+ "oauth_client_name": "malaf71-playground",
+ "channel_id": "UCjq7jtUdNOGSVWmflzZ-DNg",
+ "refresh_token_expires_at": null,
+ "expiry_note": "No refresh-token expiry was returned by Google. Production mode verified at reauthorization."
 }
