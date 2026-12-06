@@ -10,5 +10,21 @@
  "oauth_client_name": "malaf71-playground",
  "channel_id": "UCjq7jtUdNOGSVWmflzZ-DNg",
  "refresh_token_expires_at": null,
- "expiry_note": "No refresh-token expiry was returned by Google. Production mode verified at reauthorization."
+ "expiry_note": "No refresh-token expiry was returned by Google. Production mode verified at reauthorization.",
+ "taqni": {
+  "channel_name": "تقني",
+  "channel_id": "UCn_cJbdVN5L9KDKT8_MxZ8A",
+  "oauth_client_name": "taqni-playground",
+  "authorized_at": "2026-12-06T08:17:25Z",
+  "credentials_updated_on": "2026-12-06",
+  "secrets": [
+   "YT_TAQNI_CLIENT_ID",
+   "YT_TAQNI_CLIENT_SECRET",
+   "YT_TAQNI_REFRESH_TOKEN"
+  ],
+  "verified_via": "youtube.channels?mine=true returned UCn_cJbdVN5L9KDKT8_MxZ8A",
+  "refresh_token_expires_at": null,
+  "expiry_note": "No refresh-token expiry returned by Google. Storage only; publishing stays manual.",
+  "purpose": "credential storage only, no automated publishing"
+ }
 }
